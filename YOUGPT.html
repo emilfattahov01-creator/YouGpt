@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>YouGpt</title>
+<meta name="claude:search" content="YouGpt — чат с ИИ на русском языке с входом по логину и паролю, фото и файлами, копированием и скачиванием кода, выбором модели и мощности, дневным лимитом токенов и настройками. Список чатов, настройки аккаунта, светящийся шар-логотип, цвета меняются с мощностью, светлая и тёмная тема.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600&family=Unbounded:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#fafafc;--solid:#fff;--fg:#1c1c22;--mute:#6a6a76;--line:#e4e4ec;--soft:#efeff4;--a:#5b3df5;--b:#1d6fe0;--on:#fff;--spd:10s;--code:#1b1b21}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#18181c;--solid:#222228;--fg:#ececf2;--mute:#a2a2ae;--line:#34343e;--soft:#2b2b33;--code:#101014}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#18181c;--solid:#222228;--fg:#ececf2;--mute:#a2a2ae;--line:#34343e;--soft:#2b2b33;--code:#101014}
+*{box-sizing:border-box}html,body{height:100%;margin:0}[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font:16px/1.6 "Golos Text",system-ui,sans-serif}
+h1,h2{margin:0;font-weight:600;letter-spacing:-.01em;line-height:1.3}h1{font-size:18px}h2{font-size:22px}
+.app{height:100%;max-width:720px;margin:auto;display:flex;flex-direction:column;padding:0 14px}
+button,select,input,textarea{font:inherit;color:inherit;background:var(--solid);border:1px solid var(--line);border-radius:10px;padding:9px 14px}
+button{cursor:pointer}button:hover:not(:disabled){filter:brightness(.95)}button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.go{background:var(--a);border-color:var(--a);color:var(--on);font-weight:600}
+.ico{flex:none;width:36px;height:36px;padding:0;display:grid;place-items:center;border:0;background:none;color:var(--mute)}
+.ico.go{background:var(--a);color:var(--on)}.ico:not(.go):hover{background:var(--soft)}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.row{display:flex;gap:4px;align-items:center}header{padding:10px 0}header h1{flex:1;margin-left:6px}
+.logo{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--fg);color:var(--bg);font-weight:600}
+.hero .logo,.panel .logo{width:48px;height:48px;border-radius:14px;font-size:24px}
+#log{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:18px;padding:16px 0}
+.m{flex:none;white-space:pre-wrap;overflow-wrap:anywhere}
+.u{align-self:flex-end;max-width:85%;padding:9px 14px;border-radius:16px;background:var(--soft)}
+.hero{margin:auto;width:100%;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px}.hero p{margin:0;color:var(--mute)}
+.chips{width:100%;display:flex;flex-direction:column;gap:8px}.chips button{text-align:left;font-size:.92em}
+.dots{display:inline-flex;gap:4px}.dots i{width:6px;height:6px;border-radius:50%;background:var(--mute);animation:blink 1.2s infinite}.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes blink{40%{opacity:.2}}
+.code{margin:10px 0;border-radius:12px;overflow:hidden;background:var(--code);color:#e8e8f0;white-space:normal}
+.code div{display:flex;gap:4px;align-items:center;padding:4px 8px;border-bottom:1px solid #ffffff1a}
+.code span{margin-right:auto;padding-left:4px;font-size:13px;color:#a2a2ae}.code button{padding:3px 8px;font-size:13px;background:none;border:0}
+pre{margin:0;padding:12px;overflow-x:auto;white-space:pre;font:13px/1.55 ui-monospace,monospace}
+footer{padding-bottom:8px;text-align:center}small{color:var(--mute);font-size:.8em}
+.composer{text-align:left;background:var(--solid);border:1px solid var(--line);border-radius:18px;padding:8px;box-shadow:0 4px 18px #00000012}
+.composer:focus-within{border-color:var(--mute)}
+textarea{display:block;width:100%;min-height:44px;max-height:140px;resize:none;field-sizing:content;border:0;background:none;padding:6px 8px}textarea:focus{outline:0}
+.composer select{min-width:0;padding:5px 4px;font-size:.84em;border:0;color:var(--mute)}
+#send{margin-left:auto}
+.panel{margin:auto;width:min(360px,100%);background:var(--solid);border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:12px}
+#lf{text-align:center}#lf .logo{align-self:center}
+dialog{border:0;padding:14px;background:none;color:var(--fg);width:100%}dialog::backdrop{background:#0007}
+label{display:flex;flex-direction:column;gap:4px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+:root[data-power="10"]{--a:#7c3aed;--b:#d61f7a;--spd:5s}
+:root[data-power="20"]{--a:#c4175c;--b:#c2410c;--spd:2.2s}
+body{background:radial-gradient(70% 40% at 0 0,color-mix(in srgb,var(--a) 34%,transparent),transparent 70%),radial-gradient(60% 40% at 100% 18%,color-mix(in srgb,var(--b) 30%,transparent),transparent 70%),radial-gradient(90% 40% at 50% 105%,color-mix(in srgb,var(--a) 24%,transparent),transparent 70%),var(--bg)}
+h1,h2{font-family:Unbounded,system-ui,sans-serif}.ico{border-radius:50%}
+.go,.ico.go,.u{background:linear-gradient(135deg,var(--a),var(--b));border-color:transparent;color:#fff}.u{border-radius:20px 6px 20px 20px}
+.logo{position:relative;border-radius:50%;background:none;font-size:0;box-shadow:0 0 28px color-mix(in srgb,var(--b) 65%,transparent)}
+.logo:before,.logo:after{content:"";position:absolute;inset:0;border-radius:50%}
+.logo:before{background:conic-gradient(var(--a),#67e8f9,var(--b),#f9a8d4,var(--a));animation:spin var(--spd) linear infinite}
+.logo:after{background:radial-gradient(circle at 32% 28%,#fff,#fff0 42%),radial-gradient(circle,#0000 50%,#0004)}
+.hero .logo,.panel .logo{width:92px;height:92px;margin:8px;border-radius:50%;font-size:0}
+.think .logo:before{animation-duration:.9s}@keyframes spin{to{transform:rotate(1turn)}}
+.m:not(.u){position:relative;align-self:flex-start;max-width:calc(100% - 36px);margin-left:36px;padding:11px 15px;border-radius:6px 20px 20px 20px;background:var(--solid);border:1px solid var(--line)}
+.m:not(.u):before{content:"";position:absolute;left:-37px;top:2px;width:27px;height:27px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff,#fff0 45%),conic-gradient(var(--a),#67e8f9,var(--b),var(--a))}
+.composer{border-radius:24px}.composer:focus-within{border-color:var(--a);box-shadow:0 0 0 3px color-mix(in srgb,var(--a) 28%,transparent)}
+.code div{flex-wrap:wrap}.code button{background:#ffffff24;border-radius:8px;padding:6px 10px}
+#menu{margin:0;padding:0;width:min(320px,86%);height:100%;max-height:100%}
+#menu .panel{width:100%;height:100%;margin:0;overflow-y:auto;border-radius:0 24px 24px 0;padding:calc(16px + env(safe-area-inset-top,0px)) 14px calc(16px + env(safe-area-inset-bottom,0px))}
+#items{flex:1;display:flex;flex-direction:column;gap:8px}
+.item{flex:1;min-width:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item.on{border-color:var(--a);background:color-mix(in srgb,var(--a) 16%,var(--solid))}
+.del{font-size:.8em;border:0;background:none;padding:6px}
+@media(prefers-reduced-motion:reduce){.logo:before{animation:none}}
+#ava{flex:none;width:48px;height:48px;margin-right:8px;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-weight:600;color:#fff;background:linear-gradient(135deg,var(--a),var(--b))}#ava img{width:100%;height:100%;object-fit:cover}
+#dlg .panel{max-height:88vh;overflow-y:auto}#dlg .panel>*{flex:none}#about{border:1px solid var(--line);background:var(--solid)}
+#login{overflow-y:auto;padding-top:8px;padding-bottom:8px}#lf{flex:none}
+</style></head><body>
+<div class="app" id="login"><form class="panel" id="lf"><div class="logo">Y</div><h1>YouGpt</h1><span id="ltitle">Вход в аккаунт</span>
+<input id="lg" placeholder="Логин" aria-label="Логин" autocomplete="username" autocapitalize="off" maxlength="24" required>
+<input id="pw" type="password" placeholder="Пароль" aria-label="Пароль" autocomplete="current-password" required>
+<input id="pw2" type="password" placeholder="Повторите пароль" aria-label="Повторите пароль" autocomplete="new-password" hidden>
+<small id="err" role="alert"></small><button class="go" id="enterbtn">Войти</button><button type="button" id="mode">Создать аккаунт</button>
+<small>Аккаунт хранится только в этом браузере. Не берите пароль от почты или других сервисов.</small></form></div>
+<div class="app" id="app" hidden>
+<header class="row"><button class="ico" id="list" aria-label="Мои чаты" title="Мои чаты"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button><div class="logo">Y</div><h1>YouGpt</h1><button class="ico" id="new" aria-label="Новый чат" title="Новый чат"><svg viewBox="0 0 24 24"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5M18 3l3 3-9 9H9v-3z"/></svg></button><button class="ico" id="set" aria-label="Настройки" title="Настройки"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button></header>
+<main id="log" aria-live="polite"></main>
+<footer><small id="att"></small><div class="composer"><textarea id="q" rows="1" placeholder="Напишите сообщение" aria-label="Сообщение"></textarea><div class="row"><button class="ico" id="clip" aria-label="Прикрепить файл или фото" title="Прикрепить"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><input type="file" id="file" hidden><select id="model" aria-label="Модель"><option value="YouGpt Mini">Mini</option><option value="YouGpt Plus">Plus</option><option value="YouGpt Ultra">Ultra</option></select><select id="power" aria-label="Мощность"><option value="5">Обычная (5 ток.)</option><option value="10">Высокая (10 ток.)</option><option value="20">Максимум (20 ток.)</option></select><button class="ico go" id="send" aria-label="Отправить"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></div><i id="fill" hidden></i><small id="left"></small></footer>
+</div>
+<dialog id="menu"><div class="panel"><h1>Чаты</h1><div id="items"></div><button id="mclose">Закрыть</button></div></dialog>
+<dialog id="dlg"><div class="panel"><h1>Настройки</h1>
+<div class="row"><div id="ava"></div><div><b id="who"></b><br><small id="kind"></small></div></div><small id="stats"></small>
+<label>Имя в чате<input id="nick" maxlength="24" placeholder="Как вас называть"></label>
+<label>О вас<textarea id="about" rows="2" maxlength="300" placeholder="Бот это учтёт"></textarea></label>
+<label>Тема<select id="theme"><option value="">Как на устройстве</option><option value="light">Светлая</option><option value="dark">Тёмная</option></select></label>
+<label>Размер текста<select id="size"><option value="16px">Обычный</option><option value="14px">Мелкий</option><option value="19px">Крупный</option></select></label>
+<label>Характер бота<select id="style"><option>дружелюбный помощник</option><option>строгий учитель</option><option>весёлый собеседник</option><option>опытный программист</option></select></label>
+<input id="p1" type="password" placeholder="Старый пароль" aria-label="Старый пароль" autocomplete="current-password"><input id="p2" type="password" placeholder="Новый пароль" aria-label="Новый пароль" autocomplete="new-password"><button id="chpass">Сменить пароль</button><button id="export">Скачать мои чаты</button><button id="wipe">Удалить все чаты</button><button id="out">Выйти из аккаунта</button><button id="rm">Удалить аккаунт</button><button class="go" id="close">Готово</button></div></dialog>
+<script>
+const $=id=>document.getElementById(id),log=$('log'),q=$('q');
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let chats=[],user=get('yg-user',''),chat=[],sample,downloads,canImg=false,busy=false,file=null,ctl;
+const cfg=get('yg-cfg',{theme:'',size:'16px',style:'дружелюбный помощник'});
+const accounts=()=>get('yg-accounts',{});
+const nick=()=>get('yg-nick-'+user,'')||accounts()[user.slice(2)]?.name||user;
+const today=()=>new Date().toLocaleDateString('sv');
+const used=()=>{const u=get('yg-use',{});return u.d===today()?u.n:0};
+const spend=n=>{put('yg-use',{d:today(),n:Math.max(0,used()+n)});meter()};
+function meter(){const l=100-used();$('left').textContent=`${nick()}: осталось ${l} из 100 токенов на сегодня`;$('fill').style.width=l+'%';$('send').disabled=busy||!sample||l<+$('power').value;$('list').disabled=$('new').disabled=busy;document.documentElement.dataset.power=$('power').value}
+function look(){const r=document.documentElement;cfg.theme?r.dataset.theme=cfg.theme:delete r.dataset.theme;document.body.style.fontSize=cfg.size}
+function el(tag,text,parent,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;parent.append(e);return e}
+async function copy(text,btn,pre){
+ try{await navigator.clipboard.writeText(text);btn.textContent='Скопировано'}
+ catch(e){const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);btn.textContent=document.execCommand('copy')?'Скопировано':'Выделено, скопируйте'}
+}
+function show(box,text){
+ box.textContent='';
+ text.split('```').forEach((part,i)=>{
+  if(!(i%2)){if(part.trim())box.append(part.trim());return}
+  const nl=part.indexOf('\n'),head=part.slice(0,nl).trim(),code=part.slice(nl+1).replace(/\n$/,'');
+  const w=el('div','',box,'code'),bar=el('div','',w),pre=el('pre',code,w);
+  el('span',head||'код',bar);const c=el('button','Копировать',bar);c.onclick=()=>copy(code,c,pre);
+  if(downloads){const d=el('button','Сохранить файлом',bar);d.onclick=async()=>{
+   const ext={python:'py',javascript:'js',html:'html',css:'css',json:'json',csv:'csv',markdown:'md'}[head]||'txt';
+   const raw=/^[^\s\/\\]+\.\w+$/.test(head)?head:'yougpt.'+ext,name=/\.(txt|json|md|csv|html|svg)$/i.test(raw)?raw:raw+'.txt';
+   try{await downloads.save({filename:name,data:code});d.textContent='Сохранено'}catch(e){d.textContent='Не сохранено'}}}
+ });
+}
+function add(role,text){const d=el('div','',log,'m'+(role==='user'?' u':''));show(d,text);log.scrollTop=log.scrollHeight;return d}
+function render(){
+ log.textContent='';
+ if(chat.length){chat.forEach(m=>add(m.role,m.content));return}
+ const h=el('div','',log,'hero');h.id='hero';el('div','Y',h,'logo');el('h2',`Привет, ${nick()}!`,h);el('p','Спросите что угодно или пришлите фото.',h);
+ const g=el('div','',h,'chips');
+ ['Напиши игру «Змейка» на Python','Объясни чёрные дыры просто','Придумай идею для проекта','Помоги выучить английский'].forEach(t=>el('button',t,g).onclick=()=>{q.value=t;q.focus()});
+}
+function enter(){$('login').hidden=!!user;$('app').hidden=!user;if(user){const old=get('yg-chat-'+user,[]);chats=get('yg-chats-'+user,old.length?[{title:old[0].content.slice(0,40),msgs:old}]:[]);chat=chats[0]?chats[0].msgs:[];render();meter()}}
+function clearFile(){file=null;$('file').value='';$('att').textContent=''}
+function stop(){if(ctl)ctl.abort()}
+let reg=false;
+async function hash(pw,salt){const e=new TextEncoder(),k=await crypto.subtle.importKey('raw',e.encode(pw),'PBKDF2',false,['deriveBits']);
+ return String(new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:e.encode(salt),iterations:100000},k,256)))}
+async function saveAcc(l,name,pw){const salt=String(crypto.getRandomValues(new Uint32Array(4))),h=await hash(pw,salt),a=accounts();a[l]={name,salt,hash:h};put('yg-accounts',a)}
+function authForm(){$('ltitle').textContent=reg?'Новый аккаунт':'Вход в аккаунт';$('pw2').hidden=!reg;$('pw').autocomplete=reg?'new-password':'current-password';
+ $('enterbtn').textContent=reg?'Зарегистрироваться':'Войти';$('mode').textContent=reg?'У меня уже есть аккаунт':'Создать аккаунт';$('err').textContent=''}
+$('mode').onclick=()=>{reg=!reg;authForm()};
+$('lf').onsubmit=async e=>{e.preventDefault();
+ const name=$('lg').value.trim(),l=name.toLowerCase(),pw=$('pw').value,err=t=>{$('err').textContent=t},has=Object.hasOwn(accounts(),l);
+ if(reg){
+  if(name.length<3)return err('Логин: минимум 3 символа.');
+  if(has)return err('Такой логин уже занят.');
+  if(pw.length<6)return err('Пароль: минимум 6 символов.');
+  if(pw!==$('pw2').value)return err('Пароли не совпадают.');
+  await saveAcc(l,name,pw);
+ }else{const a=has&&accounts()[l];if(!a||await hash(pw,a.salt)!==a.hash)return err('Неверный логин или пароль.')}
+ const k='u:'+l,prev=get('yg-last','');
+ if(reg&&prev){for(const n of ['chats','chat','about']){const v=get(`yg-${n}-${prev}`,null);if(v!==null)put(`yg-${n}-${k}`,v)}put('yg-last','')}
+ user=k;put('yg-user',k);$('lf').reset();reg=false;authForm();enter()};
+$('chpass').onclick=async()=>{const b=$('chpass'),l=user.slice(2),a=accounts()[l],n=$('p2').value;
+ if(!a||await hash($('p1').value,a.salt)!==a.hash){b.textContent='Старый пароль неверный';return}
+ if(n.length<6){b.textContent='Новый пароль: минимум 6 символов';return}
+ await saveAcc(l,a.name,n);$('p1').value=$('p2').value='';b.textContent='Пароль изменён'};
+$('rm').onclick=()=>{const b=$('rm');if(b.textContent==='Удалить аккаунт'){b.textContent='Точно удалить аккаунт и чаты?';return}
+ const a=accounts();delete a[user.slice(2)];put('yg-accounts',a);
+ for(const n of ['chats','chat','about','nick'])try{localStorage.removeItem(`yg-${n}-${user}`)}catch(e){}
+ chats=[];chat=[];$('out').onclick()};
+$('clip').onclick=()=>$('file').click();
+$('file').onchange=async()=>{
+ const f=$('file').files[0];if(!f)return;
+ if(f.type.startsWith('image/')){if(!canImg){clearFile();$('att').textContent='Фото здесь пока недоступны.';return}file={name:f.name,img:f}}
+ else{if(f.size>60000){clearFile();$('att').textContent='Файл слишком большой (до 60 КБ).';return}
+  const t=await f.text();if(t.includes('\0')){clearFile();$('att').textContent='Читаю только фото и текстовые файлы.';return}file={name:f.name,text:t}}
+ $('att').textContent='Прикреплено: '+f.name;
+};
+async function ask(){
+ const text=q.value.trim(),f=file,cost=+$('power').value;
+ if(busy||!sample||(!text&&!f)||100-used()<cost)return;
+ busy=true;document.body.classList.add('think');spend(cost);q.value='';clearFile();
+ const mine=chat,who=user,label=(text||'Посмотри вложение')+(f?`\nФайл: ${f.name}`:'');
+ $('hero')?.remove();add('user',label);const out=add('assistant','');out.innerHTML='<span class="dots"><i></i><i></i><i></i></span>';ctl=new AbortController();
+ const input=mine.slice(-10).map(m=>({role:m.role,content:m.content.slice(0,6000)}));
+ input.push({role:'user',content:label+(f&&f.text?'\n\nСодержимое файла:\n'+f.text:'')});
+ input[0].content=`(Инструкция: ты ${$('model').value}, ${cfg.style}. Собеседника зовут ${nick()}. О нём: ${get('yg-about-'+user,'')||'не указано'}. Отвечай на языке собеседника. Код и содержимое создаваемых файлов давай в блоках из трёх обратных кавычек, после кавычек пиши имя файла, например main.py. ${{5:'Отвечай коротко, в 1–3 предложения, не считая кода.',10:'Отвечай подробно: объясняй шаги и приводи пример.',20:'Дай самый сильный ответ: тщательно всё продумай, проверь себя, разбери детали и частые ошибки, приведи примеры.'}[cost]})\n\n`+input[0].content;
+ const opts={cache:false,signal:ctl.signal,modelTier:cost>10?'complex':'default',onText:({text})=>{out.textContent=text;log.scrollTop=log.scrollHeight}};
+ if(f&&f.img)opts.images=[f.img];
+ try{
+  const r=await sample(input,opts);
+  show(out,r.text);mine.push({role:'user',content:label+(f&&f.text?'\n'+f.text.slice(0,4000):'')},{role:'assistant',content:r.text});
+  if(who===user){const c=chats.find(x=>x.msgs===mine)||{title:(text||f.name).slice(0,40),msgs:mine};chats=[c,...chats.filter(x=>x!==c)];saveChats()}
+ }catch(e){
+  if(e&&e.code!=='cancelled'&&!ctl.signal.aborted&&who===user){spend(-cost);q.value=text;out.textContent=e.code==='rate_limited'?'Слишком много запросов, подождите немного.':'Не получилось ответить. Попробуйте ещё раз.'+(f?' Файл прикрепите заново.':'')}
+ }
+ busy=false;document.body.classList.remove('think');if(user)meter();
+}
+$('send').onclick=ask;
+q.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();ask()}};
+$('power').onchange=meter;
+const saveChats=()=>put('yg-chats-'+user,chats.slice(0,20).map(c=>({title:c.title,msgs:c.msgs.slice(-30)})));
+function list(){const box=$('items');box.textContent='';if(!chats.length)el('small','Здесь появятся ваши чаты.',box);
+ chats.forEach(c=>{const row=el('div','',box,'row');
+  el('button',c.title,row,'item'+(c.msgs===chat?' on':'')).onclick=()=>{chat=c.msgs;clearFile();render();$('menu').close()};
+  const d=el('button','Удалить',row,'del');d.onclick=()=>{if(d.textContent==='Удалить'){d.textContent='Точно?';return}
+   chats=chats.filter(x=>x!==c);saveChats();if(c.msgs===chat){chat=[];render()}list()}})}
+$('list').onclick=()=>{list();$('menu').showModal()};
+$('mclose').onclick=()=>$('menu').close();
+$('new').onclick=()=>{chat=[];clearFile();render()};
+$('set').onclick=()=>{
+ $('ava').textContent=nick()[0].toUpperCase();$('who').textContent=nick();$('kind').textContent='Логин: '+(accounts()[user.slice(2)]?.name||'');
+ $('p1').value=$('p2').value='';$('chpass').textContent='Сменить пароль';$('rm').textContent='Удалить аккаунт';
+ $('nick').value=get('yg-nick-'+user,'');$('about').value=get('yg-about-'+user,'');
+ $('stats').textContent=`Чатов: ${chats.length}. Потрачено сегодня: ${used()} из 100 токенов.`;
+ $('wipe').textContent='Удалить все чаты';$('export').textContent='Скачать мои чаты';$('export').hidden=!downloads;
+ $('dlg').showModal()};
+$('nick').onchange=()=>{put('yg-nick-'+user,$('nick').value.trim());$('who').textContent=nick();meter();if(!chat.length&&!busy)render()};
+$('about').onchange=()=>put('yg-about-'+user,$('about').value.trim());
+$('wipe').onclick=()=>{const b=$('wipe');if(b.textContent==='Удалить все чаты'){b.textContent='Точно удалить?';return}
+ if(b.textContent!=='Точно удалить?')return;stop();chats=[];chat=[];saveChats();clearFile();render();b.textContent='Удалено'};
+$('export').onclick=async()=>{const b=$('export');
+ const md=chats.map(c=>`# ${c.title}\n\n`+c.msgs.map(m=>`**${m.role==='user'?'Вы':'YouGpt'}:** ${m.content}`).join('\n\n')).join('\n\n---\n\n');
+ if(!md){b.textContent='Чатов пока нет';return}
+ try{await downloads.save({filename:'yougpt-chats.md',data:md});b.textContent='Сохранено'}catch(e){b.textContent='Не сохранено'}};
+
+$('close').onclick=()=>$('dlg').close();
+$('out').onclick=()=>{stop();$('dlg').close();clearFile();q.value='';user='';put('yg-user','');log.textContent='';enter()};
+for(const k of ['theme','size','style']){$(k).value=cfg[k];$(k).onchange=()=>{cfg[k]=$(k).value;put('yg-cfg',cfg);look()}}
+if(user&&!(user.startsWith('u:')&&Object.hasOwn(accounts(),user.slice(2)))){if(!user.startsWith('u:'))put('yg-last',user);user='';put('yg-user','')}
+look();enter();
+(async()=>{
+ if(!window.claude){
+  sample=async(messages,o)=>{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages}),signal:o.signal});
+   if(!r.ok)throw{code:r.status===429?'rate_limited':'error'};return r.json()};
+  downloads={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}};
+  if(user){render();meter()}return}
+ downloads=await window.claude.use('downloads');
+ sample=await window.claude.use('sample');
+ try{canImg=!!(await sample.limits()).images}catch(e){}
+ if(user){if(!busy)render();if(!sample)add('assistant','Ответы сейчас недоступны. Откройте страницу в Claude и войдите в аккаунт.');meter()}
+})();
+</script></body></html>
