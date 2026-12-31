@@ -13,7 +13,7 @@ http.createServer(async (req, res) => {
     let body = '';
     for await (const part of req.setEncoding('utf8')) {
       body += part;
-      if (body.length > 100000) return res.status(413).end();
+      if (body.length > 3000000) return res.status(413).end();
     }
     req.body = JSON.parse(body || '{}');
     await handler(req, res);

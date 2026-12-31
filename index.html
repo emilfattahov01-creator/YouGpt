@@ -235,7 +235,10 @@ if(user&&!(user.startsWith('u:')&&Object.hasOwn(accounts(),user.slice(2)))){if(!
 look();enter();
 (async()=>{
  if(!window.claude){
-  sample=async(messages,o)=>{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages}),signal:o.signal});
+  canImg=true;
+  const shrink=async f=>{const b=await createImageBitmap(f),k=Math.min(1,1280/Math.max(b.width,b.height)),c=document.createElement('canvas');
+   c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);return c.toDataURL('image/jpeg',0.8)};
+  sample=async(messages,o)=>{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages,image:o.images?await shrink(o.images[0]):undefined}),signal:o.signal});
    if(!r.ok)throw{code:r.status===429?'rate_limited':'error'};const rd=r.body.getReader(),dec=new TextDecoder();let text='';
    for(;;){const{done,value}=await rd.read();if(done)break;text+=dec.decode(value,{stream:true});o.onText({text})}
    if(!text)throw{code:'error'};return{text}};
