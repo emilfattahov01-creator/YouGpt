@@ -38,7 +38,7 @@ footer{padding-bottom:8px;text-align:center}small{color:var(--mute);font-size:.8
 .composer:focus-within{border-color:var(--mute)}
 textarea{display:block;width:100%;min-height:44px;max-height:140px;resize:none;field-sizing:content;border:0;background:none;padding:6px 8px}textarea:focus{outline:0}
 .composer select{min-width:0;padding:5px 4px;font-size:.84em;border:0;color:var(--mute)}
-#send{margin-left:auto}
+#mic{margin-left:auto}.say{display:block;margin-top:8px;padding:3px 10px;font-size:13px}
 .panel{margin:auto;width:min(360px,100%);background:var(--solid);border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:12px}
 #lf{text-align:center}#lf .logo{align-self:center}
 dialog{border:0;padding:14px;background:none;color:var(--fg);width:100%}dialog::backdrop{background:#0007}
@@ -79,7 +79,7 @@ h1,h2{font-family:Unbounded,system-ui,sans-serif}.ico{border-radius:50%}
 <div class="app" id="app" hidden>
 <header class="row"><button class="ico" id="list" aria-label="Мои чаты" title="Мои чаты"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button><div class="logo">Y</div><h1>YouGpt</h1><button class="ico" id="new" aria-label="Новый чат" title="Новый чат"><svg viewBox="0 0 24 24"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5M18 3l3 3-9 9H9v-3z"/></svg></button><button class="ico" id="set" aria-label="Настройки" title="Настройки"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button></header>
 <main id="log" aria-live="polite"></main>
-<footer><small id="att"></small><div class="composer"><textarea id="q" rows="1" placeholder="Напишите сообщение" aria-label="Сообщение"></textarea><div class="row"><button class="ico" id="clip" aria-label="Прикрепить файл или фото" title="Прикрепить"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><input type="file" id="file" hidden><select id="model" aria-label="Модель"><option value="YouGpt Mini">Mini</option><option value="YouGpt Plus">Plus</option><option value="YouGpt Ultra">Ultra</option></select><select id="power" aria-label="Мощность"><option value="5">Обычная (5 ток.)</option><option value="10">Высокая (10 ток.)</option><option value="20">Максимум (20 ток.)</option></select><button class="ico go" id="send" aria-label="Отправить"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></div><i id="fill" hidden></i><small id="left"></small></footer>
+<footer><small id="att"></small><div class="composer"><textarea id="q" rows="1" placeholder="Напишите сообщение" aria-label="Сообщение"></textarea><div class="row"><button class="ico" id="clip" aria-label="Прикрепить файл или фото" title="Прикрепить"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><input type="file" id="file" hidden><select id="model" aria-label="Модель"><option value="YouGpt Mini">Mini</option><option value="YouGpt Plus">Plus</option><option value="YouGpt Ultra">Ultra</option></select><select id="power" aria-label="Мощность"><option value="5">Обычная (5 ток.)</option><option value="10">Высокая (10 ток.)</option><option value="20">Максимум (20 ток.)</option></select><button class="ico" id="mic" aria-label="Голосовой ввод" title="Голосовой ввод"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button><button class="ico go" id="send" aria-label="Отправить"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></div><i id="fill" hidden></i><small id="left"></small></footer>
 </div>
 <dialog id="menu"><div class="panel"><h1>Чаты</h1><div id="items"></div><button id="mclose">Закрыть</button></div></dialog>
 <dialog id="dlg"><div class="panel"><h1>Настройки</h1>
@@ -122,7 +122,7 @@ function show(box,text){
    try{await downloads.save({filename:name,data:code});d.textContent='Сохранено'}catch(e){d.textContent='Не сохранено'}}}
  });
 }
-function add(role,text){const d=el('div','',log,'m'+(role==='user'?' u':''));show(d,text);log.scrollTop=log.scrollHeight;return d}
+function add(role,text){const d=el('div','',log,'m'+(role==='user'?' u':''));show(d,text);if(role!=='user')voice(d,text);log.scrollTop=log.scrollHeight;return d}
 function render(){
  log.textContent='';
  if(chat.length){chat.forEach(m=>add(m.role,m.content));return}
@@ -184,7 +184,7 @@ async function ask(){
  if(f&&f.img)opts.images=[f.img];
  try{
   const r=await sample(input,opts);
-  show(out,r.text);mine.push({role:'user',content:label+(f&&f.text?'\n'+f.text.slice(0,4000):'')},{role:'assistant',content:r.text});
+  show(out,r.text);voice(out,r.text);mine.push({role:'user',content:label+(f&&f.text?'\n'+f.text.slice(0,4000):'')},{role:'assistant',content:r.text});
   if(who===user){const c=chats.find(x=>x.msgs===mine)||{title:(text||f.name).slice(0,40),msgs:mine};chats=[c,...chats.filter(x=>x!==c)];saveChats()}
  }catch(e){
   if(e&&e.code!=='cancelled'&&!ctl.signal.aborted&&who===user){spend(vip()?0:-cost);q.value=text;out.textContent=e.code==='rate_limited'?'Слишком много запросов, подождите немного.':'Не получилось ответить. Попробуйте ещё раз.'+(f?' Файл прикрепите заново.':'')}
@@ -194,6 +194,14 @@ async function ask(){
 $('send').onclick=ask;
 q.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();ask()}};
 $('power').onchange=meter;
+function voice(box,text){if(!window.speechSynthesis)return;const b=el('button','Прослушать',box,'say');
+ b.onclick=()=>{const was=b.textContent==='Стоп';speechSynthesis.cancel();if(was){b.textContent='Прослушать';return}
+  const u=new SpeechSynthesisUtterance(text.replace(/```[\s\S]*?```/g,' код '));u.lang='ru-RU';u.onend=u.onerror=()=>{b.textContent='Прослушать'};b.textContent='Стоп';speechSynthesis.speak(u)}}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;$('mic').hidden=!SR;
+$('mic').onclick=()=>{if(rec){rec.stop();return}rec=new SR();rec.lang='ru-RU';
+ rec.onresult=e=>{q.value=(q.value+' '+e.results[0][0].transcript).trim()};
+ rec.onend=()=>{rec=null;$('mic').style.color=''};rec.onerror=e=>{if(e.error==='not-allowed')$('att').textContent='Разрешите доступ к микрофону.'};
+ $('mic').style.color='var(--b)';rec.start()};
 const saveChats=()=>put('yg-chats-'+user,chats.slice(0,20).map(c=>({title:c.title,msgs:c.msgs.slice(-30)})));
 function list(){const box=$('items');box.textContent='';if(!chats.length)el('small','Здесь появятся ваши чаты.',box);
  chats.forEach(c=>{const row=el('div','',box,'row');
@@ -227,7 +235,9 @@ look();enter();
 (async()=>{
  if(!window.claude){
   sample=async(messages,o)=>{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages}),signal:o.signal});
-   if(!r.ok)throw{code:r.status===429?'rate_limited':'error'};return r.json()};
+   if(!r.ok)throw{code:r.status===429?'rate_limited':'error'};const rd=r.body.getReader(),dec=new TextDecoder();let text='';
+   for(;;){const{done,value}=await rd.read();if(done)break;text+=dec.decode(value,{stream:true});o.onText({text})}
+   if(!text)throw{code:'error'};return{text}};
   downloads={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}};
   if(user){render();meter()}return}
  downloads=await window.claude.use('downloads');
